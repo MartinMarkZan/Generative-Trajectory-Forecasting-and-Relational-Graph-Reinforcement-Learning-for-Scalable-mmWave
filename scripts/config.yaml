@@ -1,0 +1,90 @@
+forecast_mode: "rnn"                     # Options: "none", "cv", "rnn", "cvae"
+forecaster_path: null                    # Automatically resolved to forecaster/<mode>.pth unless explicitly set
+
+quick_test: False               # Set to true for fast debugging runs
+
+# Agent parameters
+use_attention: False              # Whether to use attention mechanism in the GNN
+hidden_dim: 32                    # Hidden dimension size for GNN layers
+kappa: 2                          # Steepness of the sigmoid in the smooth reward
+beta: 1.0                         # Dynamic marginal unserved reach weighting for Plackett-Luce
+
+# Training parameters
+num_train_episodes: 2000000     # Total number of training episodes
+eval_interval: 2500             # Evaluate the model every N training episodes
+num_eval_episodes: 50           # Number of episodes to run during each evaluation phase
+rollout_episodes: 64            # Number of episodes collected per rollout phase
+mini_batch_size: 256            # SGD batch size for GNN gradient steps
+ppo_epochs: 4                   # Number of optimization passes over the collected rollout
+weight_decay: 0.0001            # L2 regularization for Adam optimizer to prevent parameter divergence
+lr_decay_episodes: 150000       # Target episode horizon for linear learning rate decay (1e-3 -> 1e-4)
+early_stop_patience: 20         # Number of eval intervals without improvement before stopping (20 x 2500 = 50k eps)
+
+# Testing parameters
+run_standard_test: True        # Single-budget evaluation
+num_test_episodes: 200          # Number of test episodes to evaluate the final model
+run_ris_budget_sweep: True      # RIS budget sweep evaluation
+ris_budget_values: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]  # List of max_active_ris values to sweep over
+num_sweep_episodes: 30         # Episodes per budget value
+
+# Forecasting Parameters
+forecaster_epochs: 3000
+forecaster_dataset_size: 500
+
+# Quick test overrides (used when quick_test = true)
+quick_test_params:
+  num_train_episodes: 10
+  eval_interval: 2
+  num_eval_episodes: 3
+  rollout_episodes: 2
+  mini_batch_size: 2
+  num_test_episodes: 4
+  ris_budget_values: [10, 50, 100]
+  num_sweep_episodes: 2
+  forecaster_epochs: 5
+  forecaster_dataset_size: 5
+
+# Mobility Parameters
+T_max: 40                       # Maximum time frames per mobility episode (40 seconds)
+dt: 1.0                         # Time step per frame in seconds
+H: 10                           # Holding parameter (10 seconds RIS allocation remains locked)
+v_ue_min: 10.0                   # Minimum user speed (m/s)
+v_ue_max: 15.0                  # Maximum user speed (m/s)
+street_grid_spacing: 64.0       # Grid spacing for street corridors in meters
+
+# Physical constraints
+SNR_threshold_db: 0.0           # SNR threshold for coverage
+PL_threshold_BU: 3              # Connectivity threshold for BS-UE links
+PL_threshold_RU: 6              # Connectivity threshold for UE-RIS links (can be higher due to better propagation conditions)
+max_active_ris: 50              # Maximum number of active RISs
+
+# Geometry
+dx: 4                           # Grid resolution
+dy: 4                           # Grid resolution
+Nx: 256                         # Grid size
+Ny: 256                         # Grid size
+
+Nop: 1                          # Number of operators
+Nbs_per_op: 8                   # Number of Base Stations per operator
+lambdaRIS: 0.0001               # Poisson density of RISs (point per unit area)
+Mris: 16384                     # Number of RIS elements
+cluster_gain: 1.0               # RIS cluster gain (value should be between 0 and 1)
+lambdaUE: 0.001                 # Poisson density of UEs (points per unit area)
+uniform_cluster_share: 0.1      # Share of uniformly distributed users vs clustered around RIS
+cluster_var: 500                # Variance of user clusters around RISs
+
+sigmaLOS: 4                     # LOS std in dB
+sigmaNLOS: 8                    # NLOS std in dB
+dcorr: 50                       # Spatial correlation distance (exp(-1)) of each map [m]
+d_tx: 25                        # TX–TX cross-correlation distance -- used to calculate weights w.r.t. anchor locations
+los_dist_ue: 25                 # Used to calculate LOS/NLOS probabilities of UEs wrt BS
+los_dist_ris: 400               # Used to calculate LOS/NLOS probabilities of RISs wrt BS (larger due to good visibility)    
+los_dist_ris_ue: 120            # Used to calculate LOS/NLOS probabilities of UEs wrt RIS
+Kx: 4                           # Grid of anchor locations X
+Ky: 4                           # Grid of anchor locations Y
+
+fc: 26                          # Carrier frequency in GHz
+N0: -174.0                      # dBm/Hz noise PSD
+F: 9.0                          # dB noise figure
+Bs: 120000.0                    # Subcarrier bandwidth in Hz
+Ps: 10                          # dBm power per subcarrier + 10 because of beamforming-gain (beam sweeping)
